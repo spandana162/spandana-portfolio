@@ -152,6 +152,77 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: "livewatch",
+    title: "LiveWatch",
+    tagline: "Real-time server and website monitor with instant alerts",
+    overview:
+      "A small monitoring tool that shows live CPU, memory and disk usage on a dashboard that refreshes every 3 seconds, and checks a list of websites every 15 seconds for HTTP status, response time, DNS and SSL certificate expiry. When something crosses a limit or a site goes down, it raises an alert on the dashboard and can send it to Telegram.",
+    problem:
+      "When a server or website has a problem, the first person to notice is usually the user. I wanted to understand how support teams catch issues before customers report them, and what the first checks look like when something breaks.",
+    solution:
+      "A Flask app with a background thread that reads system stats with psutil and checks each site in order: DNS lookup first, then the HTTP request, then the SSL certificate. Every failure is labelled with its cause (DNS failed, timeout, connection refused, HTTP error) so the alert already says where to look. A cooldown stops the same alert from repeating every cycle.",
+    tech: ["Python", "Flask", "psutil", "Chart.js", "Networking"],
+    features: [
+      "Live CPU and memory graph, updated every 3 seconds",
+      "Website checks: status code, response time, DNS IP, SSL days left",
+      "Clear failure reasons: DNS failed, timeout, connection refused, HTTP 4xx/5xx",
+      "Alerts for high CPU, high memory, nearly full disk and expiring certificates",
+      "Alert cooldown so one problem does not flood the alert list",
+      "Optional Telegram notifications",
+    ],
+    team: "Solo project",
+    challenges: [
+      "Telling different failures apart. Without separate checks, every problem just looked like 'site down'.",
+      "Avoiding alert spam when the same problem lasts for several minutes.",
+    ],
+    learnings: [
+      "When I turned off Wi-Fi, all sites failed at the DNS step first, not the connection step. That made the difference between DNS failure, timeout and connection refused very clear.",
+      "Testing on my own laptop showed real high-memory and high-CPU alerts, and that my disk was almost full.",
+    ],
+    github: "https://github.com/spandana162/livewatch",
+    featured: true,
+    metric: "4 real failure tests",
+    images: [
+      { src: "/projects/livewatch/01-dashboard.png", caption: "Live dashboard on my laptop with real CPU and memory alerts" },
+      { src: "/projects/livewatch/02-sites-down.png", caption: "Wi-Fi turned off: every site flagged DOWN with a DNS failure" },
+    ],
+  },
+  {
+    slug: "logsense",
+    title: "LogSense",
+    tagline: "Log analyzer that turns server errors into a support ticket",
+    overview:
+      "A tool that reads Linux and Nginx logs, finds common server problems and writes a short support-ticket summary with the likely cause and the first command to run. It also has a live mode that follows a log file and shows new errors in the browser the moment they are written.",
+    problem:
+      "Server logs are long and noisy. During a support case, most of the time goes into finding the few lines that matter and working out what they mean.",
+    solution:
+      "A set of 10 rules for errors a support engineer sees often (502 and 504 errors, disk full, out of memory, DNS, SSL, permission denied, failed SSH logins, port in use, 404). Matching lines are grouped by severity and counted, and the top issue becomes the ticket summary. Live mode uses Server-Sent Events to stream new matches to the browser, like tail -f.",
+    tech: ["Python", "Flask", "Regex", "Server-Sent Events", "Linux", "Nginx"],
+    features: [
+      "Upload a log and get issues grouped as HIGH, MEDIUM and LOW",
+      "Likely cause and first fix for every issue",
+      "Auto-written ticket summary ready to paste into a support case",
+      "Live watch mode that flags new errors in real time",
+      "Detects brute-force SSH login attempts",
+    ],
+    team: "Solo project",
+    challenges: [
+      "While testing live mode on my laptop, every new error showed up 4 times. The server log showed 4 separate /live connections because the Start button had been clicked 4 times.",
+      "Log text like <app> was being treated as HTML and disappearing from the page.",
+    ],
+    learnings: [
+      "Fixed the duplicate lines by allowing only one live connection and disabling the button after the first click.",
+      "Always escape text that comes from logs or users before putting it on a page.",
+    ],
+    github: "https://github.com/spandana162/logsense",
+    featured: true,
+    metric: "10 error rules",
+    images: [
+      { src: "/projects/logsense/01-analysis.png", caption: "Nginx error log analysed: ticket summary and grouped issues" },
+      { src: "/projects/logsense/02-live-watch.png", caption: "Live mode flagging new errors as they are written" },
+    ],
+  },
+  {
     slug: "gesture-math-solver",
     title: "Gesture Math Solver",
     tagline: "Hands-free calculator driven by real-time computer vision",
